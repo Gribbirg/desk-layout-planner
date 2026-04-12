@@ -4,7 +4,7 @@ Interactive top-down desk planner: drag, rotate and arrange items on your desk t
 
 **[Live demo → gribbirg.github.io/desk-layout-planner](https://gribbirg.github.io/desk-layout-planner/)**
 
-[Русская версия →](README.ru.md)
+[Русская версия →](docs/README.ru.md)
 
 ## Features
 

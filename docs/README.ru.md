@@ -4,7 +4,7 @@
 
 **[Открыть приложение → gribbirg.github.io/desk-layout-planner](https://gribbirg.github.io/desk-layout-planner/)**
 
-[English version →](README.md)
+[English version →](../README.md)
 
 ## Возможности
 
