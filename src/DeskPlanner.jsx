@@ -1,4 +1,21 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
+
+const STORAGE_KEY = "desk-planner-saves";
+
+function loadSavesFromStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeSavesToStorage(saves) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saves)); } catch {}
+}
 
 const ITEMS_CATALOG = [
   { id: "monitor27", label: 'Монитор 27"', w: 62, h: 8, color: "#2d2d2d", emoji: "🖥️" },
@@ -143,28 +160,59 @@ export default function DeskPlanner() {
   }, []);
   const [showExport, setShowExport] = useState(false);
   const [showImport, setShowImport] = useState(false);
+  const [showSaves, setShowSaves] = useState(false);
   const [importText, setImportText] = useState("");
   const [copyLabel, setCopyLabel] = useState("Копировать");
   const exportRef = useRef(null);
   const [customName, setCustomName] = useState("");
   const [customW, setCustomW] = useState(20);
   const [customH, setCustomH] = useState(20);
+  const [saves, setSaves] = useState(() => loadSavesFromStorage());
+  const [saveName, setSaveName] = useState("");
   const exportData = JSON.stringify({ deskW, deskH, deskR, items }, null, 2);
+
+  useEffect(() => { writeSavesToStorage(saves); }, [saves]);
+
+  const applyLayout = (data) => {
+    if (data.deskW) setDeskW(data.deskW);
+    if (data.deskH) setDeskH(data.deskH);
+    if (data.deskR != null) setDeskR(data.deskR);
+    if (Array.isArray(data.items)) {
+      setItems(data.items);
+      setUidCounter(Math.max(0, ...data.items.map(i => i.uid || 0)) + 1);
+    }
+    setSelected(null);
+  };
 
   const doImport = () => {
     try {
-      const data = JSON.parse(importText);
-      if (data.deskW) setDeskW(data.deskW);
-      if (data.deskH) setDeskH(data.deskH);
-      if (data.deskR != null) setDeskR(data.deskR);
-      if (Array.isArray(data.items)) {
-        setItems(data.items);
-        setUidCounter(Math.max(0, ...data.items.map(i => i.uid)) + 1);
-      }
-      setSelected(null);
+      applyLayout(JSON.parse(importText));
       setShowImport(false);
       setImportText("");
     } catch { alert("Неверный формат JSON"); }
+  };
+
+  const saveLayout = () => {
+    const name = saveName.trim();
+    if (!name) return;
+    const snapshot = { deskW, deskH, deskR, items };
+    setSaves((prev) => {
+      const existing = prev.findIndex((s) => s.name === name);
+      const entry = { id: existing >= 0 ? prev[existing].id : Date.now(), name, savedAt: new Date().toISOString(), data: snapshot };
+      if (existing >= 0) { const next = [...prev]; next[existing] = entry; return next; }
+      return [entry, ...prev];
+    });
+    setSaveName("");
+  };
+
+  const loadSave = (id) => {
+    const s = saves.find((x) => x.id === id);
+    if (s) applyLayout(s.data);
+  };
+
+  const deleteSave = (id) => {
+    if (!confirm("Удалить это сохранение?")) return;
+    setSaves((prev) => prev.filter((s) => s.id !== id));
   };
 
   return (
@@ -195,16 +243,56 @@ export default function DeskPlanner() {
           </div>
         </div>
 
-        <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
-          <button onClick={() => { setShowExport(true); setShowImport(false); }}
-            style={{ padding: "6px 14px", background: "#1a1a1a", border: "1px solid #333", borderRadius: 6, color: "#ccc", fontSize: 12, cursor: "pointer" }}>
-            💾 Сохранить
+        <div style={{ display: "flex", gap: 8, marginBottom: 16, flexWrap: "wrap" }}>
+          <button onClick={() => { setShowSaves((v) => !v); setShowExport(false); setShowImport(false); }}
+            style={{ padding: "6px 14px", background: showSaves ? "#2a2a2a" : "#1a1a1a", border: "1px solid #333", borderRadius: 6, color: "#ccc", fontSize: 12, cursor: "pointer" }}>
+            ⭐ Мои сохранения {saves.length > 0 && <span style={{ color: "#666", marginLeft: 4 }}>({saves.length})</span>}
           </button>
-          <button onClick={() => { setShowImport(true); setShowExport(false); }}
+          <button onClick={() => { setShowExport(true); setShowImport(false); setShowSaves(false); }}
             style={{ padding: "6px 14px", background: "#1a1a1a", border: "1px solid #333", borderRadius: 6, color: "#ccc", fontSize: 12, cursor: "pointer" }}>
-            📂 Загрузить
+            💾 Экспорт JSON
+          </button>
+          <button onClick={() => { setShowImport(true); setShowExport(false); setShowSaves(false); }}
+            style={{ padding: "6px 14px", background: "#1a1a1a", border: "1px solid #333", borderRadius: 6, color: "#ccc", fontSize: 12, cursor: "pointer" }}>
+            📂 Импорт JSON
           </button>
         </div>
+
+        {showSaves && (
+          <div style={{ marginBottom: 16, padding: 12, background: "#1a1a1a", borderRadius: 8, border: "1px solid #333" }}>
+            <div style={{ display: "flex", gap: 6, marginBottom: 10, flexWrap: "wrap" }}>
+              <input value={saveName} onChange={(e) => setSaveName(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Enter") saveLayout(); }}
+                placeholder="Название сохранения"
+                style={{ flex: "1 1 200px", padding: "6px 10px", background: "#111", border: "1px solid #333", borderRadius: 6, color: "#e8e8e8", fontSize: 12 }} />
+              <button onClick={saveLayout} disabled={!saveName.trim()}
+                style={{ padding: "6px 14px", background: saveName.trim() ? "#22c55e" : "#333", border: "none", borderRadius: 6, color: "#fff", fontSize: 12, cursor: saveName.trim() ? "pointer" : "not-allowed" }}>
+                Сохранить текущую
+              </button>
+            </div>
+            {saves.length === 0 ? (
+              <div style={{ fontSize: 12, color: "#666", padding: "8px 2px" }}>Пока нет сохранений. Введи название и нажми «Сохранить текущую».</div>
+            ) : (
+              <div style={{ display: "flex", flexDirection: "column", gap: 4, maxHeight: 260, overflowY: "auto" }}>
+                {saves.map((s) => (
+                  <div key={s.id}
+                    style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 10px", background: "#111", borderRadius: 6, border: "1px solid #262626" }}>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontSize: 13, color: "#e8e8e8", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.name}</div>
+                      <div style={{ fontSize: 10, color: "#666" }}>
+                        {new Date(s.savedAt).toLocaleString()} · {s.data.items?.length || 0} предм. · {s.data.deskW}×{s.data.deskH} см
+                      </div>
+                    </div>
+                    <button onClick={() => loadSave(s.id)}
+                      style={{ padding: "5px 10px", background: "#3b82f6", border: "none", borderRadius: 5, color: "#fff", fontSize: 11, cursor: "pointer" }}>Загрузить</button>
+                    <button onClick={() => deleteSave(s.id)}
+                      style={{ padding: "5px 10px", background: "#ef4444", border: "none", borderRadius: 5, color: "#fff", fontSize: 11, cursor: "pointer" }}>×</button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
         {showExport && (
           <div style={{ marginBottom: 16, padding: 12, background: "#1a1a1a", borderRadius: 8, border: "1px solid #333" }}>
