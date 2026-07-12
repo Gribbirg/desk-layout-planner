@@ -15,7 +15,7 @@ function Grid({ deskW, deskH, scale }) {
 
 export default function DeskCanvas({
   deskW, deskH, deskR, scale, items, selected,
-  onDeselect, onSelect, onDragItem, onRemoveItem, onRotateItem,
+  onDeselect, onSelect, onDragItem, onDragStartItem, onRemoveItem, onRotateItem,
   lang, t,
 }) {
   return (
@@ -29,7 +29,7 @@ export default function DeskCanvas({
         <div style={{ position: "absolute", bottom: 4, right: 8, fontSize: 10, color: "rgba(255,255,255,0.2)" }}>{t.gridLabel}</div>
         {items.map((it, idx) => (
           <DeskItem key={it.uid} item={it} scale={scale} zIdx={idx}
-            onDrag={onDragItem} onRemove={onRemoveItem} onRotate={onRotateItem}
+            onDrag={onDragItem} onDragStart={onDragStartItem} onRemove={onRemoveItem} onRotate={onRotateItem}
             selected={selected === it.uid} onSelect={onSelect} lang={lang} t={t} />
         ))}
       </div>

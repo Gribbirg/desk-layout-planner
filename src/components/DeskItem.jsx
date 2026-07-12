@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { labelOf } from "../i18n.js";
 
-export default function DeskItem({ item, scale, zIdx, onDrag, onRemove, onRotate, selected, onSelect, lang, t }) {
+export default function DeskItem({ item, scale, zIdx, onDrag, onDragStart, onRemove, onRotate, selected, onSelect, lang, t }) {
   const ref = useRef(null);
   const dragging = useRef(false);
   const didMove = useRef(false);
@@ -24,7 +24,10 @@ export default function DeskItem({ item, scale, zIdx, onDrag, onRemove, onRotate
     if (!dragging.current) return;
     const dx = e.clientX - ref.current._startX;
     const dy = e.clientY - ref.current._startY;
-    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) didMove.current = true;
+    if (!didMove.current && (Math.abs(dx) > 3 || Math.abs(dy) > 3)) {
+      didMove.current = true;
+      onDragStart?.(item.uid);
+    }
     if (didMove.current) {
       onDrag(item.uid, (e.clientX - ref.current._offsetX) / scale, (e.clientY - ref.current._offsetY) / scale);
     }

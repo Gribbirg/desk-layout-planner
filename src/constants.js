@@ -1,5 +1,15 @@
 export const SCALE = 4.5;
 export const SAVES_STORAGE_KEY = "desk-planner-saves";
 export const BRANDING_STORAGE_KEY = "desk-planner-branding";
+export const THEME_STORAGE_KEY = "desk-planner-theme";
 export const DEFAULT_BRAND_COLOR = "#3b82f6";
 export const MAX_LOGO_BYTES = 256 * 1024;
+export const GRID_STEP = 10;          // шаг сетки стола, см
+export const SNAP_STEP = 5;           // шаг привязки к сетке, см
+export const ROTATE_STEP = 5;         // шаг поворота, градусы
+export const NUDGE_STEP = 1;          // сдвиг стрелками, см
+export const NUDGE_STEP_LARGE = 10;   // сдвиг стрелками с Shift, см
+export const DUPLICATE_OFFSET = 5;    // смещение копии предмета, см
+export const HISTORY_LIMIT = 50;      // максимум шагов undo
+export const PNG_PIXEL_RATIO = 2;     // множитель разрешения PNG-экспорта
+export const PNG_PADDING = 20;        // поля вокруг стола в PNG, px

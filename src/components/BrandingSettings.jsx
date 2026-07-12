@@ -2,32 +2,31 @@ import { useRef, useState } from "react";
 import { MAX_LOGO_BYTES } from "../constants.js";
 import { readFileAsDataURL } from "../lib/storage.js";
 
-const panelStyle = {
-  padding: 14,
-  background: "#141414",
-  border: "1px solid #2a2a2a",
-  borderRadius: 8,
-  marginBottom: 16,
-  display: "flex",
-  flexDirection: "column",
-  gap: 12,
-};
-
-const rowStyle = { display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" };
-const labelStyle = { fontSize: 13, color: "#aaa", minWidth: 72 };
-const btnStyle = {
-  padding: "6px 12px",
-  background: "#1a1a1a",
-  border: "1px solid #333",
-  borderRadius: 6,
-  color: "#ccc",
-  fontSize: 12,
-  cursor: "pointer",
-};
-
-export default function BrandingSettings({ branding, onColorChange, onLogoChange, onReset, t }) {
+export default function BrandingSettings({ branding, onColorChange, onLogoChange, onReset, theme, t }) {
   const fileInputRef = useRef(null);
   const [error, setError] = useState(null);
+
+  const panelStyle = {
+    padding: 14,
+    background: theme.panelAlt,
+    border: `1px solid ${theme.borderSubtle}`,
+    borderRadius: 8,
+    marginBottom: 16,
+    display: "flex",
+    flexDirection: "column",
+    gap: 12,
+  };
+  const rowStyle = { display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" };
+  const labelStyle = { fontSize: 13, color: theme.textMuted, minWidth: 72 };
+  const btnStyle = {
+    padding: "6px 12px",
+    background: theme.panel,
+    border: `1px solid ${theme.border}`,
+    borderRadius: 6,
+    color: theme.textSoft,
+    fontSize: 12,
+    cursor: "pointer",
+  };
 
   const handleFile = async (file) => {
     setError(null);
@@ -50,15 +49,15 @@ export default function BrandingSettings({ branding, onColorChange, onLogoChange
           type="color"
           value={branding.color}
           onChange={(e) => onColorChange(e.target.value)}
-          style={{ width: 40, height: 28, background: "transparent", border: "1px solid #333", borderRadius: 6, padding: 0, cursor: "pointer" }}
+          style={{ width: 40, height: 28, background: "transparent", border: `1px solid ${theme.border}`, borderRadius: 6, padding: 0, cursor: "pointer" }}
         />
-        <span style={{ fontSize: 12, color: "#888", fontVariantNumeric: "tabular-nums" }}>{branding.color}</span>
+        <span style={{ fontSize: 12, color: theme.textFaint, fontVariantNumeric: "tabular-nums" }}>{branding.color}</span>
       </div>
 
       <div style={rowStyle}>
         <span style={labelStyle}>{t.brandLogo}</span>
         {branding.logo && (
-          <img src={branding.logo} alt="logo" style={{ width: 28, height: 28, objectFit: "contain", background: "#0f0f0f", border: "1px solid #333", borderRadius: 4 }} />
+          <img src={branding.logo} alt="logo" style={{ width: 28, height: 28, objectFit: "contain", background: theme.bg, border: `1px solid ${theme.border}`, borderRadius: 4 }} />
         )}
         <input
           ref={fileInputRef}

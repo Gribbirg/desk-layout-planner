@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-export default function CustomItemForm({ onAdd, t }) {
+export default function CustomItemForm({ onAdd, theme, t }) {
   const [name, setName] = useState("");
   const [w, setW] = useState(20);
   const [h, setH] = useState(20);
@@ -11,7 +11,7 @@ export default function CustomItemForm({ onAdd, t }) {
     setName("");
   };
 
-  const inputStyle = { padding: "6px 8px", background: "#1a1a1a", border: "1px solid #333", borderRadius: 6, color: "#e8e8e8", fontSize: 12 };
+  const inputStyle = { padding: "6px 8px", background: theme.panel, border: `1px solid ${theme.border}`, borderRadius: 6, color: theme.text, fontSize: 12 };
 
   return (
     <div style={{ display: "flex", gap: 6, marginTop: 12, flexWrap: "wrap", alignItems: "center" }}>
@@ -19,10 +19,10 @@ export default function CustomItemForm({ onAdd, t }) {
         style={{ ...inputStyle, width: 110 }} />
       <input type="number" value={w} onChange={(e) => setW(Math.max(1, +e.target.value || 1))} placeholder={t.customW}
         style={{ ...inputStyle, width: 52 }} />
-      <span style={{ fontSize: 11, color: "#666" }}>×</span>
+      <span style={{ fontSize: 11, color: theme.textDim }}>×</span>
       <input type="number" value={h} onChange={(e) => setH(Math.max(1, +e.target.value || 1))} placeholder={t.customH}
         style={{ ...inputStyle, width: 52 }} />
-      <span style={{ fontSize: 11, color: "#666" }}>{t.cm}</span>
+      <span style={{ fontSize: 11, color: theme.textDim }}>{t.cm}</span>
       <button onClick={handleAdd}
         style={{ padding: "6px 12px", background: "#22c55e", border: "none", borderRadius: 6, color: "#fff", fontSize: 12, cursor: "pointer" }}>
         {t.add}
