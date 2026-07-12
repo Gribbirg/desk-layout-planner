@@ -1,8 +1,10 @@
 import { useCallback, useRef, useState } from "react";
+import { SNAP_STEP, DUPLICATE_OFFSET } from "../constants.js";
 
 /**
- * Владеет состоянием рабочей области: размерами стола, списком предметов
- * и выделением. Экспортирует чистые действия для контейнера и компонентов.
+ * Владеет состоянием рабочей области: размерами стола, списком предметов,
+ * выделением и привязкой к сетке. Экспортирует чистые действия для
+ * контейнера и компонентов.
  */
 export function useLayout() {
   const [deskW, setDeskW] = useState(140);
@@ -10,6 +12,7 @@ export function useLayout() {
   const [deskR, setDeskR] = useState(2);
   const [items, setItems] = useState([]);
   const [selected, setSelected] = useState(null);
+  const [snap, setSnap] = useState(false);
   const uidRef = useRef(0);
 
   const addItem = useCallback((catItem) => {
@@ -22,13 +25,30 @@ export function useLayout() {
   }, [deskW, deskH]);
 
   const moveItem = useCallback((uid, x, y) => {
-    setItems((p) => p.map((it) => (it.uid === uid ? { ...it, x, y } : it)));
+    const nx = snap ? Math.round(x / SNAP_STEP) * SNAP_STEP : x;
+    const ny = snap ? Math.round(y / SNAP_STEP) * SNAP_STEP : y;
+    setItems((p) => p.map((it) => (it.uid === uid ? { ...it, x: nx, y: ny } : it)));
+  }, [snap]);
+
+  const nudgeItem = useCallback((uid, dx, dy) => {
+    setItems((p) => p.map((it) => (it.uid === uid ? { ...it, x: it.x + dx, y: it.y + dy } : it)));
   }, []);
 
   const removeItem = useCallback((uid) => {
     setItems((p) => p.filter((it) => it.uid !== uid));
     setSelected(null);
   }, []);
+
+  const duplicateItem = useCallback((uid) => {
+    const src = items.find((it) => it.uid === uid);
+    if (!src) return;
+    const newUid = uidRef.current++;
+    setItems((prev) => [
+      ...prev,
+      { ...src, uid: newUid, x: src.x + DUPLICATE_OFFSET, y: src.y + DUPLICATE_OFFSET },
+    ]);
+    setSelected(newUid);
+  }, [items]);
 
   const rotateItem = useCallback((uid, deg) => {
     setItems((p) => p.map((it) => (it.uid === uid ? { ...it, rotation: (it.rotation || 0) + deg } : it)));
@@ -72,7 +92,8 @@ export function useLayout() {
     deskR, setDeskR,
     items,
     selected, setSelected,
-    addItem, moveItem, removeItem, rotateItem, moveZUp, moveZDown,
+    snap, setSnap,
+    addItem, moveItem, nudgeItem, removeItem, duplicateItem, rotateItem, moveZUp, moveZDown,
     applyLayout, snapshot,
   };
 }

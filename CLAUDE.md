@@ -38,8 +38,9 @@ src/
 ├── i18n.js
 ├── theme.js
 ├── data/catalog.js
-├── lib/storage.js
-├── hooks/{useLayout,useSaves,useLanguage,useBranding,useTheme}.js
+├── lib/{storage,imageExport}.js
+├── hooks/{useLayout,useSaves,useLanguage,useBranding,useTheme,
+│          useHistory,useKeyboardShortcuts}.js
 └── components/*.jsx
 ```
 
@@ -78,6 +79,14 @@ src/
 - Theme mode defaults to `prefers-color-scheme`, persists on change and is
   synced to `document.documentElement.style.colorScheme` + `body` background
   in `useTheme`.
+- Undo history: `useHistory.record()` captures the snapshot **before** a
+  mutation. The container wraps discrete layout actions with it; drags record
+  once on drag start (`onDragStart` from `DeskItem`), held keys record once
+  per key-hold (`!e.repeat`). Don't record inside `moveItem` — it fires per
+  pixel.
+- Keyboard shortcuts use `e.code` (not `e.key`) for letter/bracket bindings
+  so they work on any keyboard layout, and ignore events from editable
+  elements.
 
 ## Non-goals
 

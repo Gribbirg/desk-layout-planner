@@ -74,6 +74,12 @@ export const STRINGS = {
     logoInvalid: "Please choose an image file",
     switchToLight: "Switch to light theme",
     switchToDark: "Switch to dark theme",
+    undo: "Undo (Ctrl+Z)",
+    redo: "Redo (Ctrl+Shift+Z)",
+    duplicate: "Duplicate",
+    snapToGrid: "Snap to grid",
+    exportPng: "Download PNG",
+    shortcutsHint: "Arrows: move · Shift: ×10 · [ ]: rotate · Ctrl+D: duplicate · Del: remove",
   },
   ru: {
     title: "Планировщик стола",
@@ -119,6 +125,12 @@ export const STRINGS = {
     logoInvalid: "Выбери файл изображения",
     switchToLight: "Переключить на светлую тему",
     switchToDark: "Переключить на тёмную тему",
+    undo: "Отменить (Ctrl+Z)",
+    redo: "Вернуть (Ctrl+Shift+Z)",
+    duplicate: "Дублировать",
+    snapToGrid: "Привязка к сетке",
+    exportPng: "Скачать PNG",
+    shortcutsHint: "Стрелки: сдвиг · Shift: ×10 · [ ]: поворот · Ctrl+D: дубль · Del: удалить",
   },
 };
 

@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 
-export default function ExportPanel({ data, onClose, theme, t }) {
+export default function ExportPanel({ data, onClose, onDownloadPng, theme, t }) {
   const textRef = useRef(null);
   const [justCopied, setJustCopied] = useState(false);
 
@@ -19,6 +19,10 @@ export default function ExportPanel({ data, onClose, theme, t }) {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
         <span style={{ fontSize: 13, color: theme.textMuted }}>{t.exportHint}</span>
         <div style={{ display: "flex", gap: 6 }}>
+          <button onClick={onDownloadPng}
+            style={{ padding: "4px 10px", background: "#22c55e", border: "none", borderRadius: 5, color: "#fff", fontSize: 11, cursor: "pointer" }}>
+            🖼 {t.exportPng}
+          </button>
           <button onClick={handleCopy}
             style={{ padding: "4px 10px", background: "#3b82f6", border: "none", borderRadius: 5, color: "#fff", fontSize: 11, cursor: "pointer" }}>
             {justCopied ? t.copied : t.copy}

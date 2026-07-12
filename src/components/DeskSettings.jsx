@@ -9,12 +9,16 @@ function Slider({ label, value, onChange, min, max, step, unit, accentColor, the
   );
 }
 
-export default function DeskSettings({ deskW, deskH, deskR, onWChange, onHChange, onRChange, brandColor, theme, t }) {
+export default function DeskSettings({ deskW, deskH, deskR, onWChange, onHChange, onRChange, snap, onSnapChange, brandColor, theme, t }) {
   return (
     <div style={{ display: "flex", gap: 24, marginBottom: 16, flexWrap: "wrap", alignItems: "center" }}>
       <Slider label={t.widthLabel}  value={deskW} onChange={onWChange} min={40} max={250} step={5} unit={t.cm} accentColor={brandColor} theme={theme} />
       <Slider label={t.depthLabel}  value={deskH} onChange={onHChange} min={30} max={120} step={5} unit={t.cm} accentColor={brandColor} theme={theme} />
       <Slider label={t.radiusLabel} value={deskR} onChange={onRChange} min={0}  max={35}  step={1} unit={t.cm} accentColor={brandColor} theme={theme} />
+      <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: theme.textMuted, cursor: "pointer" }}>
+        <input type="checkbox" checked={snap} onChange={(e) => onSnapChange(e.target.checked)} style={{ accentColor: brandColor, cursor: "pointer" }} />
+        {t.snapToGrid}
+      </label>
     </div>
   );
 }
