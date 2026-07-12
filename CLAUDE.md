@@ -19,10 +19,14 @@ below. When something doesn't fit, extend the pattern — don't bypass it.
 - **`src/lib/`** — pure or I/O helpers. Must swallow their own I/O errors and
   return safe defaults.
 - **`src/data/`** — static, serializable, dependency-free data.
-- **`src/constants.js`** — app-wide constants (`SCALE`, storage keys). Never
-  inline magic numbers — add them here.
+- **`src/constants.js`** — app-wide constants (`SCALE`, storage keys,
+  branding defaults/limits). Never inline magic numbers — add them here.
 - **`src/i18n.js`** — translation dictionaries + `labelOf` / `loadLang` /
   `saveLang`. All user-visible strings go through `t.*`.
+- **`src/theme.js`** — dark/light UI palettes (`THEMES`) +
+  `loadThemeMode` / `saveThemeMode` (mirrors the `i18n.js` shape). Components
+  take colors from the `theme` prop — no hardcoded chrome hex values. The
+  desk surface and items keep their own "physical" colors in both themes.
 
 ## Directory layout
 
@@ -32,9 +36,10 @@ src/
 ├── DeskPlanner.jsx          # container
 ├── constants.js
 ├── i18n.js
+├── theme.js
 ├── data/catalog.js
 ├── lib/storage.js
-├── hooks/{useLayout,useSaves,useLanguage}.js
+├── hooks/{useLayout,useSaves,useLanguage,useBranding,useTheme}.js
 └── components/*.jsx
 ```
 
@@ -52,8 +57,8 @@ src/
    `STRINGS` in `src/i18n.js`, consume via `t.<key>`.
 6. **No magic numbers** — lift to `src/constants.js`.
 7. **Import direction**: `components` and `hooks` may import from `data`,
-   `lib`, `constants`, `i18n`. `data` / `lib` / `constants` must not import
-   from `components` / `hooks`. No circular imports.
+   `lib`, `constants`, `i18n`, `theme`. `data` / `lib` / `constants` /
+   `theme` must not import from `components` / `hooks`. No circular imports.
 8. **Styling** is inline-style first (matches the existing code). If a style
    block repeats, extract it to a local constant within the component, not a
    new CSS file.
@@ -67,6 +72,12 @@ src/
   Read once at init via `useState(() => loadSavesFromStorage())`.
 - Language is persisted on change (`useEffect`) and synced to
   `document.documentElement.lang` / `document.title`.
+- Branding (accent color + logo data URL) follows the same persistence
+  pattern: `useState(() => loadBrandingFromStorage())` + write-on-change
+  `useEffect` in `useBranding`.
+- Theme mode defaults to `prefers-color-scheme`, persists on change and is
+  synced to `document.documentElement.style.colorScheme` + `body` background
+  in `useTheme`.
 
 ## Non-goals
 

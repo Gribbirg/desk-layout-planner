@@ -72,6 +72,8 @@ export const STRINGS = {
     resetBranding: "Reset",
     logoTooLarge: "Logo is too large (max 256 KB)",
     logoInvalid: "Please choose an image file",
+    switchToLight: "Switch to light theme",
+    switchToDark: "Switch to dark theme",
   },
   ru: {
     title: "Планировщик стола",
@@ -115,6 +117,8 @@ export const STRINGS = {
     resetBranding: "Сбросить",
     logoTooLarge: "Логотип слишком большой (макс. 256 КБ)",
     logoInvalid: "Выбери файл изображения",
+    switchToLight: "Переключить на светлую тему",
+    switchToDark: "Переключить на тёмную тему",
   },
 };
 
