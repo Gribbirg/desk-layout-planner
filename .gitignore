@@ -3,3 +3,11 @@ dist
 .DS_Store
 *.log
 .vite
+# Local environment and editors
+.env
+.env.*
+!.env.example
+Thumbs.db
+.idea/
+.vscode/
+*.swp
